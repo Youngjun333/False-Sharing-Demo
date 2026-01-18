@@ -1,0 +1,14 @@
+test_name,num_threads,iterations_per_thread,duration_ms,throughput_mops,ops_per_thread_mops
+single_thread_baseline,1,50000000,150.944,331.250,331.250
+false_sharing_volatile,1,50000000,115.434,433.147,433.147
+no_false_sharing_volatile,1,50000000,115.006,434.759,434.759
+false_sharing_atomic,1,50000000,271.873,183.910,183.910
+no_false_sharing_atomic,1,50000000,271.019,184.489,184.489
+false_sharing_volatile,2,50000000,254.676,392.656,196.328
+no_false_sharing_volatile,2,50000000,117.094,854.017,427.008
+false_sharing_atomic,2,50000000,2945.047,33.955,16.978
+no_false_sharing_atomic,2,50000000,272.554,366.899,183.450
+false_sharing_volatile,4,50000000,258.121,774.831,193.708
+no_false_sharing_volatile,4,50000000,115.034,1738.612,434.653
+false_sharing_atomic,4,50000000,2966.062,67.429,16.857
+no_false_sharing_atomic,4,50000000,271.144,737.614,184.404

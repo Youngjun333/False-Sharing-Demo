@@ -1,0 +1,83 @@
+╔══════════════════════════════════════════════════════════════╗
+║     Cache Behavior Microbenchmark Suite - False Sharing      ║
+╚══════════════════════════════════════════════════════════════╝
+
+Configuration:
+  Max threads: 4
+  Iterations per thread: 50000000
+  Hardware concurrency: 4
+
+=== Memory Layout Information ===
+Cache line size (assumed): 64 bytes
+sizeof(PackedCounters): 64 bytes
+sizeof(AlignedCounter): 64 bytes
+sizeof(AlignedAtomicCounter): 64 bytes
+
+Alignment verification:
+  alignof(AlignedCounter): 64 bytes
+  alignof(AlignedAtomicCounter): 64 bytes
+
+Packed counters addresses (expect same cache line):
+  Counter[0] at: 0x7fffe3be1590 (cache line: 2199015848022)
+  Counter[1] at: 0x7fffe3be1598 (cache line: 2199015848022)
+  Counter[2] at: 0x7fffe3be15a0 (cache line: 2199015848022)
+  Counter[3] at: 0x7fffe3be15a8 (cache line: 2199015848022)
+
+Aligned counters addresses (expect different cache lines):
+  Counter[0] at: 0x555675ce6300 (cache line: 1466091125132)
+  Counter[1] at: 0x555675ce6340 (cache line: 1466091125133)
+  Counter[2] at: 0x555675ce6380 (cache line: 1466091125134)
+  Counter[3] at: 0x555675ce63c0 (cache line: 1466091125135)
+
+=== Single-Threaded Baseline ===
+single_thread_baseline         | Threads:  1 | Duration:     150.94 ms | Throughput:     331.25 Mops/s
+
+=== 1 Thread(s) ===
+false_sharing_volatile         | Threads:  1 | Duration:     115.43 ms | Throughput:     433.15 Mops/s
+no_false_sharing_volatile      | Threads:  1 | Duration:     115.01 ms | Throughput:     434.76 Mops/s
+false_sharing_atomic           | Threads:  1 | Duration:     271.87 ms | Throughput:     183.91 Mops/s
+no_false_sharing_atomic        | Threads:  1 | Duration:     271.02 ms | Throughput:     184.49 Mops/s
+
+=== 2 Thread(s) ===
+false_sharing_volatile         | Threads:  2 | Duration:     254.68 ms | Throughput:     392.66 Mops/s
+no_false_sharing_volatile      | Threads:  2 | Duration:     117.09 ms | Throughput:     854.02 Mops/s
+false_sharing_atomic           | Threads:  2 | Duration:    2945.05 ms | Throughput:      33.96 Mops/s
+no_false_sharing_atomic        | Threads:  2 | Duration:     272.55 ms | Throughput:     366.90 Mops/s
+  -> Speedup from removing false sharing (volatile): 2.17x
+  -> Speedup from removing false sharing (atomic): 10.81x
+
+=== 4 Thread(s) ===
+false_sharing_volatile         | Threads:  4 | Duration:     258.12 ms | Throughput:     774.83 Mops/s
+no_false_sharing_volatile      | Threads:  4 | Duration:     115.03 ms | Throughput:    1738.61 Mops/s
+false_sharing_atomic           | Threads:  4 | Duration:    2966.06 ms | Throughput:      67.43 Mops/s
+no_false_sharing_atomic        | Threads:  4 | Duration:     271.14 ms | Throughput:     737.61 Mops/s
+  -> Speedup from removing false sharing (volatile): 2.24x
+  -> Speedup from removing false sharing (atomic): 10.94x
+
+Results written to: results/results_20260118_000619.csv
+
+=== Summary ===
+False sharing occurs when multiple threads access different data
+that happens to reside on the same cache line. This causes the
+cache coherence protocol to invalidate and transfer cache lines
+between cores, even though threads aren't sharing actual data.
+
+The 'alignas(64)' directive ensures each counter is on its own
+cache line, eliminating false sharing and allowing threads to
+work independently without cache line contention.
+
+ Performance counter stats for 'build/cache_benchmark_perf -t 4 -i 50000000 -v -o results/results_20260118_000619.csv':
+
+    53,852,305,865      cycles:u                                                              
+     7,303,388,466      instructions:u                   #    0.14  insn per cycle            
+     2,901,762,638      cache-references:u                                                    
+        21,730,539      cache-misses:u                   #    0.75% of all cache refs         
+     2,901,762,638      L1-dcache-loads:u                                                     
+        21,730,539      L1-dcache-load-misses:u          #    0.75% of all L1-dcache accesses 
+
+       8.125924842 seconds time elapsed
+
+      22.484189000 seconds user
+       0.007994000 seconds sys
+
+
